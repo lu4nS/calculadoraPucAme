@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculadora PUC</title>
+
+<meta name="theme-color" content="#d71920">
+
+<link rel="manifest" href="manifest.json">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f5f7fa;
+    color:#222;
+    min-height:100vh;
+    padding:20px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:20px;
+}
+
+.help-btn{
+    background:#0057b8;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.card{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 5px 20px rgba(0,0,0,.12);
+}
+
+h1{
+    color:#d71920;
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.row label{
+    flex:1;
+    font-weight:bold;
+}
+
+.row input{
+    width:180px;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+.resultado{
+    margin:20px 0;
+    padding:12px;
+    background:#eef5ff;
+    border-radius:10px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.calc-row{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-top:20px;
+}
+
+.calc-btn{
+    background:#d71920;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+#pucResultado{
+    font-size:20px;
+    font-weight:bold;
+    color:#0057b8;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:white;
+    width:90%;
+    max-width:450px;
+    border-radius:15px;
+    padding:20px;
+    text-align:center;
+}
+
+.help-text{
+    min-height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    margin:20px 0;
+}
+
+.nav{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.nav button{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#0057b8;
+    color:white;
+}
+
+.close-btn{
+    background:#d71920 !important;
+}
+
+@media(max-width:600px){
+
+    .row{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .row input{
+        width:100%;
+    }
+
+    .calc-row{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <button class="help-btn" onclick="abrirAjuda()">Ajuda</button>
+</div>
+
+<div class="card">
+
+    <h1>Calculadora PUC</h1>
+
+    <div class="row">
+        <label>Preço unidade da prateleira (PUP)</label>
+        <input type="number" step="0.01" id="pup">
+    </div>
+
+    <div class="row">
+        <label>Quantidade desejada pelo cliente (QDC)</label>
+        <input type="number" id="qdc">
+    </div>
+
+    <div class="resultado">
+        Preço Final (PF): R$ <span id="pf">0,00</span>
+    </div>
+
+    <div class="row">
+        <label>Quantidade mínima da promoção (QMP)</label>
+        <input type="number" id="qmp">
+    </div>
+
+    <div class="row">
+        <label>Desconto (D)</label>
+        <input type="number" step="0.01" id="d">
+    </div>
+
+    <div class="calc-row">
+        <button class="calc-btn" onclick="calcularPUC()">
+            Calcular PUC
+        </button>
+
+        <span id="pucResultado">R$ 0,00</span>
+    </div>
+
+</div>
+
+<div class="modal" id="modalAjuda">
+    <div class="modal-content">
+
+        <h2>Ajuda</h2>
+
+        <div class="help-text" id="helpText"></div>
+
+        <div class="nav">
+            <button onclick="anterior()">◀</button>
+            <button class="close-btn" onclick="fecharAjuda()">Fechar</button>
+            <button onclick="proximo()">▶</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+const pup = document.getElementById("pup");
+const qdc = document.getElementById("qdc");
+
+function atualizarPF(){
+
+    const valorPUP = parseFloat(pup.value) || 0;
+    const valorQDC = parseFloat(qdc.value) || 0;
+
+    const pf = valorPUP * valorQDC;
+
+    document.getElementById("pf").textContent =
+        pf.toFixed(2).replace(".", ",");
+}
+
+pup.addEventListener("input", atualizarPF);
+qdc.addEventListener("input", atualizarPF);
+
+function calcularPUC(){
+
+    const PUP = parseFloat(document.getElementById("pup").value) || 0;
+    const QDC = parseFloat(document.getElementById("qdc").value) || 0;
+    const QMP = parseFloat(document.getElementById("qmp").value) || 0;
+    const D = parseFloat(document.getElementById("d").value) || 0;
+
+    if(QDC <= 0 || QMP <= 0){
+        return;
+    }
+
+    const PUC =
+        ((PUP * QDC) + (Math.floor(QDC / QMP) * D)) / QDC;
+
+    document.getElementById("pucResultado").textContent =
+        "R$ " + PUC.toFixed(3).replace(".", ",");
+}
+
+const textos = [
+    "Essa calculadora ajuda a corrigir precos em itens em promocao por unidade quando prateleira e sistema estao diferentes",
+    "A quantidade minima da promocao seria por exemplo 3 como em 3 por 9,99 ou 6 como em 6 por 11,99",
+    "A formula usada no calculo:PUC = ((PUP x QDC) + (parte inteira de(QDC / QMP) x D)) / QDC;",
+    "Lu4nS"
+];
+
+let pagina = 0;
+
+function abrirAjuda(){
+    document.getElementById("modalAjuda").style.display = "flex";
+    atualizarAjuda();
+}
+
+function fecharAjuda(){
+    document.getElementById("modalAjuda").style.display = "none";
+}
+
+function atualizarAjuda(){
+    document.getElementById("helpText").textContent =
+        textos[pagina];
+}
+
+function proximo(){
+    pagina = (pagina + 1) % textos.length;
+    atualizarAjuda();
+}
+
+function anterior(){
+    pagina--;
+    if(pagina < 0){
+        pagina = textos.length - 1;
+    }
+    atualizarAjuda();
+}
+
+if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js");
+}
+
+</script>
+
+</body>
+</html>
